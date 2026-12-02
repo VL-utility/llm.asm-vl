@@ -157,7 +157,10 @@ gg_parse:
     push r15
     mov [gg_saved_stack], rsp
     mov [gg_base], rdi
-    lea rax, [rdi+rsi]
+    ; Reject a wrapped source span before any parser dereference.
+    mov rax, rdi
+    add rax, rsi
+    jc malformed
     mov [gg_end], rax
     mov r12, rdi
     mov eax, 24

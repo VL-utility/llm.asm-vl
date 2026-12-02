@@ -60,6 +60,9 @@ gg_open:
     js fail_gguf
     mov r13,[rsp+48]
     add rsp,144
+    ; st_size is signed; reject negative and undersized mappings.
+    test r13,r13
+    js fail_gguf
     cmp r13,24
     jb fail_gguf
     mov rdi,r13
@@ -68,7 +71,9 @@ gg_open:
     test rax,rax
     js fail_gguf
     mov [file_base],rax
+    ; Keep the mapped end inside the unsigned address space.
     add r13,rax
+    jc fail_gguf
     mov [file_end],r13
     mov rdi,r12
     call sys_close
