@@ -103,6 +103,16 @@ class SourceRefTests(unittest.TestCase):
             self.assertEqual(ref["provenance"]["format_hint"], "gguf-v3-by-magic")
             self.assertEqual(result["source_ref_digest"], source_ref_digest(ref))
 
+    def test_big_endian_gguf_is_only_reported_as_a_hint(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "big-endian.gguf"
+            path.write_bytes(b"GGUF" + (2).to_bytes(4, "big") + b"not parsed")
+            result = fingerprint_file(path)
+            self.assertEqual(
+                result["source_ref"]["provenance"]["format_hint"],
+                "gguf-v2-big-endian-by-magic",
+            )
+
     def test_cli_emits_deterministic_source_ref_wrapper(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "weights.asmbin"
