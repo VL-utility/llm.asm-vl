@@ -157,6 +157,10 @@ Read **[`PORTING_GPU.md`](PORTING_GPU.md)** — adding a new GPU family only req
 
 The engine's role, source/model/task contracts, companion-repository interfaces, and bottom-up refactor sequence are defined in [VL_ARCHITECTURE.md](VL_ARCHITECTURE.md). The design keeps the NASM execution core dependency-free while composing the formal, observer, Ground, and portable-runtime work from the VL ecosystem at explicit boundaries.
 
+## E-CPU resident host
+
+The first E-CPU hosting seam is now implemented in [E-CPU LLM-HOST-001](https://github.com/VL-utility/E-CPU/blob/main/docs/LLM_ASM_HOST.md). E-CPU's `LocalComputationalHost` can keep an llm.asm Engine ABI v1 process resident, bind the model/adapter/engine identities separately, and return its native `EXECUTED` receipt. This is a local host bridge—not a deterministic replay claim, GPU qualification, portable KV checkpoint, or capability sandbox. Its current protocol tests use a fake engine peer.
+
 ## Source identity preflight
 
 For an explicit, read-only provenance record of one model file:
