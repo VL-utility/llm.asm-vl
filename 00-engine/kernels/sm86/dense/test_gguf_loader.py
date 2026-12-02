@@ -261,7 +261,7 @@ def main(exe):
             assert subprocess.check_output([exe, path, "s"]) == u64(packed), config
     print("Eight sparse family layouts matched (Q8_0 + mixed Q4_K/Q6_K, 40 and 64 layers)")
     print(f"RoPE through position 32767: maximum error {worst:.3g}")
-    print("14 byte-exact native staging comparisons (Q8_0/Q4_K/Q6_K) and 3 malformed-input checks passed")
+    print("14 byte-exact native staging comparisons (Q8_0/Q4_K/Q6_K) and 4 malformed-input checks passed")
 
 
 if __name__ == "__main__":
