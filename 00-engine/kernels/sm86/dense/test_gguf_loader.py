@@ -250,6 +250,8 @@ def main(exe):
         for blob in (blob[:17],blob[:-1],blob[:24]+u64(2**64-1)+blob[32:]):
             path.write_bytes(blob)
             assert subprocess.run([exe,path,"1"],capture_output=True).returncode == 1
+        overflow = subprocess.run([exe, path, "x"], capture_output=True)
+        assert overflow.returncode == 0, overflow.stderr
         configs = [(1024, 3072, 28, 16, 8, False, False), (2048, 6144, 28, 16, 8, False, False),
                    (2560, 9728, 36, 32, 8, False, False), (4096, 12288, 36, 32, 8, True, False),
                    (5120, 17408, 40, 40, 8, True, False), (5120, 25600, 64, 64, 8, True, False),
