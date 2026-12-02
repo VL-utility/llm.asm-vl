@@ -90,51 +90,55 @@ The following are the roles established by inspecting the current default-branch
 | [VL-Math](https://github.com/VL-utility/VL-Math) | `cb0f3a05f287745ee404467273c52ec31452cf89` | Lean definitions for carrier-level structures, representations, observers, representation transformations, and task-relative prediction adequacy | Formal authority for the distinctions between source, encoding, observer view, and task. Its current results are extensional; they do not by themselves prove computability or performance. |
 | [VL-Buildout](https://github.com/VL-utility/VL-Buildout) | `aa0e13dc0efefa0bbb9e7b5052ee7cd8f615d16d` | Exact observer quotients, fiber factorization, action sufficiency, weighted Hankel realization, counterexample refinement, cost vectors, and deterministic experiment/replay | Independent algorithmic and test-oracle source for planning, equivalence, and observer reduction. Keep heavyweight research algorithms outside the inference hot path. |
 | [Structural-Vision](https://github.com/VL-utility/Structural-Vision) | `dd72a6fed86b33f2d27ba10037f86c6c8adac8b8` | Canonical `SourceRef`, `GroundSpec`, `LensSpec`, `ObserverIntention`, `ResourceVector`, evidence, memory, and realization contracts | Primary semantic integration surface. Define adapters at the boundary; do not fork a second incompatible set of contract types. |
-| [E-CPU](https://github.com/VL-utility/E-CPU) | `c33e967b1954c8cd86a14b834ea02f7a614f36d3` | Data Grounds, HFG/MWS model descriptions, intention-formed processors, M2 computational hosting, resident llm.asm ABI adapter, GGUF-001 representation Ground, MWS-003 exact packed GGML weight snapshots, and GGUF-HFG-001 Qwen3-MoE configuration crosswalk | Host/artifact/request/receipt control plane; SourceRef binding; exact GGUF tensor-directory and packed-codec extents; pre-launch architecture/type declaration checks; content-addressed raw tensor objects and block navigation; source-pinned configuration correspondences to HFG. Still not semantic Model Ground, tensor-role admission, tokenizer semantics, dequantization, numerical qualification, or portable session. See [LLM-HOST-001](https://github.com/VL-utility/E-CPU/blob/main/docs/LLM_ASM_HOST.md), [GGUF-001](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_REPRESENTATION_GGF001.md), [MWS-003](https://github.com/VL-utility/E-CPU/blob/main/docs/PACKED_GGML_WEIGHT_GROUND_MWS003.md), and [GGUF-HFG-001](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_HF_QWEN3MOE_CROSSWALK_001.md). |
+| [E-CPU](https://github.com/VL-utility/E-CPU) | `a4700daa145250cbc7d8ff26fdb68f99b55167a0` | Data Grounds, HFG/MWS model descriptions, M2 computational hosting, resident llm.asm ABI adapter, GGUF-001 representation Ground, MWS-003 packed GGML snapshots, MWS-004 initial GGML dequantization lens, GGUF-HFG-001 configuration crosswalk, and dense/MoE Qwen3 tensor-role Grounds | Host/artifact/request/receipt control plane; SourceRef and exact GGUF identity; packed tensor byte navigation; initial source-pinned block dequantization; Qwen3 geometry and role maps; MoE expert split segments. Still not full tokenizer semantics, cross-format payload equivalence, complete dequantization coverage, numerical/operator qualification, or portable recurrent state. See [LLM-HOST-001](https://github.com/VL-utility/E-CPU/blob/main/docs/LLM_ASM_HOST.md), [GGUF-001](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_REPRESENTATION_GGF001.md), [MWS-003](https://github.com/VL-utility/E-CPU/blob/main/docs/PACKED_GGML_WEIGHT_GROUND_MWS003.md), [GGUF-HFG-001](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_HF_QWEN3MOE_CROSSWALK_001.md), [QWEN3-ROLE-001](https://github.com/VL-utility/E-CPU/blob/main/docs/QWEN3_TENSOR_ROLE_GROUND.md), and [GGUF-HFG-002](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_HF_QWEN3MOE_TENSOR_ROLES_001.md). |
 | [The-Virtual-Layer](https://github.com/VL-utility/The-Virtual-Layer) | `bfacbd827e03039090105cd0840daddb040c2c64` | Zero-dependency Rust nucleus, C ABI, portable WASM subset, canonical digests, byte-level operations, and compact state capsules | Candidate portable verifier/reference implementation for low-level contracts. No Rust dependency is introduced into NASM executables. |
 | [VL-64](https://github.com/VL-utility/VL-64) | `e3242bcf5cb51bd54b3b195f4b2148128169380d` | Bounded 65,536-byte profile, compact byte Grounds, addressable state, and constrained navigation experiments | Resource-bounded design and test profile; useful for firmware, embedded, and constrained-memory targets. |
 | [VL-I](https://github.com/VL-utility/VL-I) | `9ccd0efa3037da6f5709ffd0865a517a2f3c9a65` | Model Grounds, neural graph/tensor observation, Qwen architecture experiments, causal state, and pretrained range evidence | Model-family and recurrent-state reference. Preserve explicit evidence scope; selected-head parity must not be presented as full-model parity. |
 | [Virtual-Ground-Interpreter](https://github.com/VL-utility/Virtual-Ground-Interpreter) | `49b5cafc2e71af23f1677e4cadef95b4a1c4a2f6` | Historical interpreter experiments and invariant-space research, including explicit conjecture records | Research input for experiments and counterexamples. Conjectures and exploratory results remain labeled as such until independently proved and reproduced. |
 
 
-### E-CPU as a model host — four seams implemented
+### E-CPU as a model host — identity, representation, roles, and realization
 
-The resident host, GGUF representation Ground, packed-weight snapshot, and Qwen3-MoE configuration crosswalk are merged in E-CPU main at commits `74408de46f5fd078277e9ff5708d16f67ea56701`, `6c1d6f0412c16559aecdd8d221c9253dcae12959`, `1d7bd4b827fd9b66c1ad97dc0da84d9d79f259b9`, and `c33e967b1954c8cd86a14b834ea02f7a614f36d3` respectively.
+The resident host, GGUF representation Ground, packed-weight snapshot, Qwen3-MoE configuration crosswalk, and combined dense/MoE tensor-role/dequantization integration are merged in E-CPU main at commits `74408de46f5fd078277e9ff5708d16f67ea56701`, `6c1d6f0412c16559aecdd8d221c9253dcae12959`, `1d7bd4b827fd9b66c1ad97dc0da84d9d79f259b9`, `c33e967b1954c8cd86a14b834ea02f7a614f36d3`, and `a4700daa145250cbc7d8ff26fdb68f99b55167a0`.
 
-**LLM-HOST-001 — process realization:**
-- `mailcpu.llm_asm_host.LlmAsmEngineAdapter` implements E-CPU's existing M2 `ComputationalBackendAdapter` and launches a resident engine with `-m MODEL --gpu INDEX --serve-abi`.
-- E-CPU separately binds the model artifact manifest, optional Structural-Vision `SourceRef v1`, adapter-source digest, and engine-executable digest.
-- One process is bound to one E-CPU `workload_id`; generation requests are serialized and bounded; result records use E-CPU's `EXECUTED` receipt.
-- This is a trusted local host, not an OS sandbox or capability broker. Hypervisor-controlled Virtual Layer execution remains receiver-admitted through E-CPU's existing transit path.
-- Protocol fixture tests exercise frame exchange and failure behavior; they do not qualify a real GPU/model.
+**LLM-HOST-001 — resident process realization:**
+- `mailcpu.llm_asm_host.LlmAsmEngineAdapter` implements E-CPU's M2 `ComputationalBackendAdapter` and launches a resident process through Engine ABI v1.
+- E-CPU separately binds the model artifact, optional Structural-Vision SourceRef, adapter source digest, engine executable digest, workload identity, request and EXECUTED receipt.
+- One resident process is pinned to one E-CPU workload and one serialized generation stream.
+- It is a trusted local host, not an OS sandbox or capability broker. Hypervisor-controlled execution still uses E-CPU's receiver-authorized transit path.
+- Protocol fixtures validate the process boundary; they are not a real GPU/model qualification.
 
-**MWS-003 — packed weight snapshot:**
-- `mailcpu.packed_gguf_weight_ground.PackedGGUFParameterSpace` derives an exact logical row/block byte-coordinate system from GGUF-001's pinned codec registry.
-- `PackedGGUFWeightSnapshot.ingest()` streams exact tensor spans into E-CPU's existing content-addressed `ComputationalObjectStore` and binds the returned typed object manifests to representation/parameter-space identities.
-- `observe_block()` returns the original encoded block bytes with row, block, logical element and byte coordinates. Its value semantics remain raw packed code/scale bits; no dequantization occurs.
-- This is not scalar MWS-001, a semantic operator mapping, or a numerical correctness certificate. A future dequantization lens needs its own source-pinned decoder and independent vectors.
-
-**GGUF-001 — representation admission:**
-- `mailcpu.gguf_model_ground.GGUFRepresentationGround` parses the bounded GGUF v2/v3 header, metadata and tensor directory, including little-endian v2/v3 and big-endian v3.
-- A pinned GGML registry maps known type IDs to block elements/bytes. Tensor byte extents are derived from the native `ne[0]`-contiguous layout and checked against alignment, file ranges, overlap and aliases.
-- Unknown and retired type codes remain opaque and are refused for backend admission rather than assigned guessed sizes.
-- The resident host requires the backend profile to bind the exact representation descriptor digest and declare its supported architecture/type labels before process launch.
-- The parser does not dequantize weights, interpret tokenizer semantics, establish a semantic Model Ground, or qualify the engine's kernels. The profile capability list is a declaration, not a proof.
+**GGUF-001 and MWS-003 — representation and packed byte space:**
+- GGUF-001 parses bounded GGUF v2/v3 metadata and tensor directories with a source-pinned GGML codec registry.
+- The Ground records native `ne[0])-contiguous dimensions, block geometry, exact byte extents, aliases and source-bound file offsets. Unknown/retired codes remain opaque.
+- MWS-003 stores exact packed tensor spans in E-CPU's existing content-addressed ComputationalObjectStore and supports row/block navigation of raw code/scale bytes.
+- This remains a packed-byte parameter space, not scalar F32 MWS. No dequantization is implied by a block address.
 
 **GGUF-HFG-001 — Qwen3-MoE configuration correspondence:**
-- `mailcpu.gguf_hf_qwen3moe_crosswalk.Qwen3MoEGGUFHFCrosswalk` pins the GGUF/HF conversion relation to one exact llama.cpp revision and source blob set.
-- It refuses architecture aliases and compares observed GGUF block/context/width/FFN/expert/head/norm/RoPE/vocabulary-count fields with the existing HFG descriptor.
-- Float fields use an explicit FLOAT32 rounding tolerance; optional activation and expert-weight normalization fields are checked if present and left unresolved if absent.
-- The crosswalk records the exact GGUF and HFG identities and links the MWS-003 packed parameter-space digest when available. It keeps the HFG evidence grade and does not authenticate a transcribed config.
-- This is **configuration correspondence only**. It does not map tensor names to semantic operator roles, decode tokenizer semantics, dequantize weights, establish recurrent state, or qualify numerics.
+- Source-pinned GGUF metadata is compared with E-CPU's HFG Qwen3-MoE configuration for block/context/width/FFN/expert/head/norm/RoPE/vocabulary geometry.
+- Missing/mismatched fields refuse. Optional activation and expert normalization fields remain unresolved when the producer does not serialize them.
+- The correspondence binds both Ground identities and preserves the HFG evidence grade. It is configuration-only, not semantic Model Ground admission.
 
-These seams separate three things that must not be conflated:
+**QWEN3-ROLE-001 and GGUF-HFG-002 — family-specific tensor-role Grounds:**
+- Dense Qwen3 has a source-pinned loader role/shape Ground for embeddings, normalization, attention/QKV and dense MLP tensors, using the shared Qwen3 GGUF/HFG geometry crosswalk.
+- Qwen3-MoE uses a separate HFR header-observed tensor-role map for attention, normalization, router and expert gate/up/down tensors. It refuses config-only tensor inventory.
+- The MoE gate/up conversion is represented as per-expert strided HFR source spans, not as two misleading contiguous halves of the aggregated source tensor.
+- Both role maps can bind MWS-003 packed snapshot identities/content digests. This binds exact packed objects to role addresses; it does not compare those bytes with HF checkpoint values or establish the numerical operator.
 
-1. **Source identity:** which exact bytes were admitted, with what coverage and provenance.
-2. **Representation Ground:** how GGUF metadata and tensor coordinates map onto byte ranges and known packed block layouts.
-3. **Semantic Model/Weight Ground:** what those tensors mean as operators and state transitions, and what exact parameter point they encode.
+**MWS-004 — initial GGML dequantization lens:**
+- E-CPU main now includes a source-pinned dequantization lens for an initial subset of GGML block formats, with independent reference vectors/tests.
+- This is the start of codec-level Ground, not complete GGML quantization coverage. Unsupported qtypes must remain raw packed objects and refuse scalar interpretation.
 
-Source identity, GGUF representation, exact packed-weight byte addressability, and one Qwen3-MoE configuration correspondence are now implemented as separate layers. MWS-003 stores raw quantized tensor payloads in E-CPU's existing ComputationalObjectStore and exposes block coordinates; it deliberately does not dequantize or assert neural semantics. The semantic Model Ground and tensor-role crosswalk remain open using E-CPU's HFG work. Architecture-name equality is not a semantic translation proof. Neither a complete GGUF file, an immutable packed snapshot, nor successful process launch establishes correct neural execution. K/V and Qwen3.5 recurrent state still have no portable export/import contract.
+These layers must not be conflated:
+
+1. **Source identity:** which exact bytes were admitted and with what coverage/provenance.
+2. **Representation Ground:** how bytes encode metadata, tensor coordinates and packed blocks.
+3. **Configuration correspondence:** which source-pinned architectural facts agree across GGUF and HFG.
+4. **Tensor-role Ground:** which exact tensor names/shapes/byte objects correspond to a declared model-family loader role.
+5. **Numerical Ground:** whether a pinned decoder/operator produces qualified values and state transitions.
+6. **Realization and recovery:** whether a backend executes the admitted intention and whether its state is portable/recoverable.
+
+The first four layers and an initial subset of the fifth are now represented in E-CPU. They do not prove full model semantics, HF↔GGUF payload equivalence, correct neural output, complete quantized format coverage, or Qwen3.5 K/V/DeltaNet portable state. A successful process start, immutable packed snapshot or complete role-shape map does not establish correct neural execution.
 
 ### Composition rule
 
@@ -156,7 +160,7 @@ GGUF v2/v3 metadata and tensor-directory geometry now have a bounded, source-pin
 
 ### Step 3 — Model Ground and capability admission
 
-Introduce a versioned, backend-independent semantic Model Ground by translating the admitted GGUF representation and the existing HFG configuration/NSD evidence into operator roles, tensor semantics, state geometry, supported transitions, invariants, and required backend capabilities. This translation must be evidence-bearing and partial where metadata is insufficient; unknown architecture relationships refuse before device submission.
+Advance the family-specific role/shape Grounds into a versioned, backend-independent semantic Model Ground by resolving operator dependencies, tensor semantics, tokenizer behavior, state geometry, supported transitions, invariants, and required backend capabilities. The current role maps cover names/shapes/byte addresses but do not establish payload equality or numerical operator behavior. Translation must remain evidence-bearing and partial where metadata is insufficient.
 
 ### Step 4 — Task-relative observer intention
 

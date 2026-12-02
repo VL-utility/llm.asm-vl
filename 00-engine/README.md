@@ -161,6 +161,14 @@ The engine's role, source/model/task contracts, companion-repository interfaces,
 
 The first E-CPU hosting seam is now implemented in [E-CPU LLM-HOST-001](https://github.com/VL-utility/E-CPU/blob/main/docs/LLM_ASM_HOST.md). E-CPU's `LocalComputationalHost` can keep an llm.asm Engine ABI v1 process resident, bind the model/adapter/engine identities separately, and return its native `EXECUTED` receipt. This is a local host bridge—not a deterministic replay claim, GPU qualification, portable KV checkpoint, or capability sandbox. Its current protocol tests use a fake engine peer.
 
+## E-CPU dense and MoE Qwen3 tensor-role Grounds
+
+The latest E-CPU integration adds two family-specific role maps over the shared GGUF representation and HFG geometry layers:
+- [QWEN3-ROLE-001](https://github.com/VL-utility/E-CPU/blob/main/docs/QWEN3_TENSOR_ROLE_GROUND.md) maps dense Qwen3 embedding, normalization, attention/QKV and MLP tensor names/shapes to the pinned native loader.
+- [GGUF-HFG-002](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_HF_QWEN3MOE_TENSOR_ROLES_001.md) maps Qwen3-MoE router and expert tensors, including the exact per-expert gate/up source-span split.
+
+Both can bind exact MWS-003 packed snapshot objects. E-CPU also now has an initial [GGML dequantization lens](https://github.com/VL-utility/E-CPU/blob/main/mailcpu/ggml_dequantization_lens.py) for a subset of block formats. These are structural and codec-level advances; they do not prove HF↔GGUF payload equivalence, full model semantics, numerical operator correctness or recurrent-state recovery.
+
 ## E-CPU Qwen3-MoE configuration crosswalk
 
 The next bridge is now implemented in [GGUF-HFG-001](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_HF_QWEN3MOE_CROSSWALK_001.md): source-pinned correspondences between selected Qwen3-MoE GGUF metadata and E-CPU's existing HFG description. It binds the GGUF and HFG descriptor identities and optionally the MWS-003 packed parameter-space digest. It remains configuration-only; tensor roles, tokenizer behavior, router semantics, numerical qualification and model-state transitions are not admitted.
