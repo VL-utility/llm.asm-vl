@@ -140,6 +140,8 @@ These layers must not be conflated:
 
 The first four layers and an initial subset of the fifth are now represented in E-CPU. They do not prove full model semantics, HF↔GGUF payload equivalence, correct neural output, complete quantized format coverage, or Qwen3.5 K/V/DeltaNet portable state. A successful process start, immutable packed snapshot or complete role-shape map does not establish correct neural execution.
 
+**Multi-shard frontier (2026-12-02):** E-CPU's GGUF-001 parser describes one shard and the resident LLM-HOST-001 adapter still binds one model component. A proposed GGR-001 aggregate is under review in [E-CPU PR #10](https://github.com/VL-utility/E-CPU/pull/10). Its contract composes typed per-file Grounds, requires complete unique shard-index coverage, compares shared format/metadata invariants, rejects duplicate model-wide tensor names, and binds every source and representation digest. This proposal is not yet merged or wired into the resident adapter, and its positive result is representation admission only. Consequently the current llm.asm execution path must still refuse split models. The next engine-side step is a multi-file model-set loader that owns each shard mapping and exposes one validated model-wide tensor namespace; the host must not silently pass shard zero as though it were the entire model.
+
 ### Composition rule
 
 Use the smallest upstream contract that solves a concrete engine problem. Record the upstream repository and commit used by each adopted definition or test oracle. Preserve the source repository as the authority for its theorem or implementation. If a local adapter changes semantics, that adapter needs its own tests and a documented refinement relation.
@@ -156,7 +158,7 @@ Establish one source-evidence record for every model input: immutable revision/d
 
 ### Step 2 — Representation and lens contracts
 
-GGUF v2/v3 metadata and tensor-directory geometry now have a bounded, source-pinned representation Ground in E-CPU. The next step is to close its remaining gaps (tokenizer semantics and split-shard composition), then specify each ASMBIN version separately. A conversion or layout change is a lens with a stated equivalence target and numerical tests—not a filename convention.
+GGUF v2/v3 metadata and tensor-directory geometry have a bounded, source-pinned per-file representation Ground in E-CPU. Split-shard composition is being separated from parsing: GGR-001 is proposed in E-CPU PR #10 and, pending merge and host integration, must not be treated as an admitted model set. Its scope is structural completeness and address identity, not tokenizer equivalence or payload validation. The remaining representation work is to qualify split-shard tokenizer handling and then specify each ASMBIN version separately. A conversion or layout change is a lens with a stated equivalence target and numerical tests—not a filename convention.
 
 ### Step 3 — Model Ground and capability admission
 
