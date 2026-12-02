@@ -161,6 +161,10 @@ The engine's role, source/model/task contracts, companion-repository interfaces,
 
 The first E-CPU hosting seam is now implemented in [E-CPU LLM-HOST-001](https://github.com/VL-utility/E-CPU/blob/main/docs/LLM_ASM_HOST.md). E-CPU's `LocalComputationalHost` can keep an llm.asm Engine ABI v1 process resident, bind the model/adapter/engine identities separately, and return its native `EXECUTED` receipt. This is a local host bridge—not a deterministic replay claim, GPU qualification, portable KV checkpoint, or capability sandbox. Its current protocol tests use a fake engine peer.
 
+## E-CPU GGUF representation Ground
+
+The E-CPU resident host now admits a bounded, source-pinned [GGUF representation Ground (GGUF-001)](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_REPRESENTATION_GGF001.md) before launching a model process. This records tensor byte extents and packed codec identities and requires an exact descriptor digest plus explicit backend architecture/type declarations. It is not yet a semantic Model Ground or packed Weight Ground; the host path currently supports single-file GGUF v2/v3 only.
+
 ## Source identity preflight
 
 For an explicit, read-only provenance record of one model file:
