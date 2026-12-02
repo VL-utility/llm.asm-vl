@@ -234,3 +234,23 @@ jobs:
           name: bench-logs-${{ matrix.size }}
           path: build/ci-logs/
           if-no-files-found: ignore
+
+  # The primary 00-engine tree is separate from the legacy phase targets above.
+  # Keep its static binaries and CPU-only runtime contracts under the same CI gate.
+  engine:
+    name: 00-engine (static build + CPU tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install zero-runtime build and test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nasm binutils file python3 curl
+
+      - name: Build and inspect all core binaries
+        run: make -C 00-engine verify-static
+
+      - name: Run CPU-only runtime suites
+        run: make -C 00-engine test-cpu
