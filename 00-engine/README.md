@@ -150,3 +150,9 @@ curl -N http://127.0.0.1:8080/v1/chat/completions \
 
 Want to boot `llm.asm` on your RTX 4090, RTX 5090, AMD RDNA3, or Intel Arc?  
 Read **[`PORTING_GPU.md`](PORTING_GPU.md)** — adding a new GPU family only requires implementing 1 target manifest, 8 HAL functions in `baremetal/drivers/<vendor_arch>/`, and an ISA kernel pack under `kernels/<isa>/`. The entire UEFI boot loader, >4 GiB BlockIO GGUF streamer, auto-VRAM context sizer, and `1280x800` TUI + `nvtop` HUD work out of the box.
+
+---
+
+## VL ecosystem integration
+
+The engine's role, source/model/task contracts, companion-repository interfaces, and bottom-up refactor sequence are defined in [VL_ARCHITECTURE.md](VL_ARCHITECTURE.md). The design keeps the NASM execution core dependency-free while composing the formal, observer, Ground, and portable-runtime work from the VL ecosystem at explicit boundaries.
