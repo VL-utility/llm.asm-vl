@@ -89,6 +89,7 @@ verify-static: engine
 	@file $(BIN)/BOOTX64.EFI
 
 test-cpu: linux-engine
+	PYTHONDONTWRITEBYTECODE=1 python3 tools/test_source_ref.py
 	$(MAKE) -C $(KERNELS)/dense test-gguf-cpu
 	$(MAKE) -C $(KERNELS)/qwen35-moe test-model-cpu
 	$(MAKE) -C $(RUNTIME)/http-server test
