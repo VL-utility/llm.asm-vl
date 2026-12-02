@@ -8,21 +8,25 @@ BIN     := bin
 KERNELS := kernels/$(GPU_ISA)
 RUNTIME := runtime
 
-CORE_BINS := \
+LINUX_BINS := \
 	$(BIN)/asm-llm-gpu \
 	$(BIN)/qwen35 \
 	$(BIN)/multi-arch \
 	$(BIN)/asm-llm-server \
-	$(BIN)/llm-asm \
-	$(BIN)/asm-llm-gpu-os \
-	$(BIN)/BOOTX64.EFI
+	$(BIN)/llm-asm
 
-.PHONY: all engine extra iso verify-static test-cpu clean help FORCE
+CORE_BINS := $(LINUX_BINS) $(BIN)/asm-llm-gpu-os $(BIN)/BOOTX64.EFI
+
+.PHONY: all engine linux-engine extra iso verify-static verify-linux-static test-cpu clean help FORCE
 
 all: engine
 
 engine: $(CORE_BINS)
 	@ls -lh $(CORE_BINS)
+
+# Reproducible Linux executables do not require external model/firmware/NVIDIA source blobs.
+linux-engine: $(LINUX_BINS)
+	@ls -lh $(LINUX_BINS)
 
 $(BIN):
 	mkdir -p $(BIN)
@@ -64,17 +68,29 @@ extra: engine
 	$(MAKE) -C $(KERNELS)/quant-lab
 	$(MAKE) -C baremetal/boot-legacy/boot-studio
 
+verify-linux-static: linux-engine
+	@set -eu; for b in $(LINUX_BINS); do \
+		echo "=== $b ==="; \
+		file "$b"; \
+		! readelf -lW "$b" | grep -q INTERP; \
+		readelf -lW "$b" | grep GNU_STACK; \
+		! readelf -lW "$b" | grep GNU_STACK | grep -q RWE; \
+	done
+
+# Full image verification includes the UEFI target and its externally supplied firmware/model inputs.
 verify-static: engine
 	@for b in $(BIN)/asm-llm-gpu $(BIN)/qwen35 $(BIN)/multi-arch $(BIN)/asm-llm-server $(BIN)/llm-asm $(BIN)/asm-llm-gpu-os; do \
-		echo "=== $$b ==="; \
-		file "$$b"; \
-		! readelf -lW "$$b" | grep -q INTERP; \
-		readelf -lW "$$b" | grep GNU_STACK; \
-		! readelf -lW "$$b" | grep GNU_STACK | grep -q RWE; \
+		echo "=== $b ==="; \
+		file "$b"; \
+		! readelf -lW "$b" | grep -q INTERP; \
+		readelf -lW "$b" | grep GNU_STACK; \
+		! readelf -lW "$b" | grep GNU_STACK | grep -q RWE; \
 	done
 	@file $(BIN)/BOOTX64.EFI
 
-test-cpu: engine
+test-cpu: linux-engine
+	$(MAKE) -C $(KERNELS)/dense test-gguf-cpu
+	$(MAKE) -C $(KERNELS)/qwen35-moe test-model-cpu
 	$(MAKE) -C $(RUNTIME)/http-server test
 	$(MAKE) -C $(RUNTIME)/cli test
 	$(MAKE) -C $(RUNTIME)/scheduler test
@@ -90,6 +106,8 @@ help:
 	@echo "  make                                   - Build all static pure-NASM binaries into 00-engine/bin/"
 	@echo "  make iso MODEL=<file.gguf> [TARGET=..] - Build Zero-Linux bootable UEFI ISO with llm.asm TUI + nvtop HUD"
 	@echo "  make extra                             - Also build q4k, scheduler, quant-lab, boot-studio"
-	@echo "  make verify-static                     - Verify zero libc / zero dynamic loader / RW GNU_STACK"
-	@echo "  make test-cpu                          - Run CPU test suites (http-server, cli, scheduler)"
+	@echo "  make linux-engine                      - Build reproducible Linux inference/runtime binaries only"
+	@echo "  make verify-linux-static              - Verify static ELF properties without external UEFI inputs"
+	@echo "  make verify-static                    - Verify the full Linux + UEFI image build (requires firmware/model inputs)"
+	@echo "  make test-cpu                         - Run CPU suites (GGUF readers, HTTP, CLI, scheduler)"
 	@echo "  make clean                             - Remove bin/ and all build/ artifacts"
