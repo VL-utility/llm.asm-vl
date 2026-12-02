@@ -17,6 +17,16 @@ _start:
     cmp     qword [rsp],3
     jne     .fail
     mov     r15,[rsp+24]
+    ; Exercise the pre-dereference pointer+length overflow guard.
+    cmp     byte [r15],'x'
+    jne     .open_model
+    mov     rdi,-16
+    mov     esi,32
+    call    gg_parse
+    cmp     eax,-1
+    jne     .fail
+    jmp     .success
+.open_model:
     mov     rdi,[rsp+16]
     call    sys_openat_ro
     test    rax,rax
