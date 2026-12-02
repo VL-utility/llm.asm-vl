@@ -2,7 +2,7 @@
 
 **Status:** integration architecture and refactor sequence. This document defines intended contracts; it does not claim that every layer below is already implemented in the engine.
 
-**Reviewed target:** `VL-utility/llm.asm-vl`, default-branch snapshot `cb3d23cc96f0e5e1274bc9c92691125b34b912f4` (2026-12-02).
+**Reviewed target:** `VL-utility/llm.asm-vl`, default-branch foundation merge `35d44eb385e62679b4d5e39a28716da44e5eeab5` (2026-12-02).
 
 ## 1. Governing principle
 
@@ -59,13 +59,13 @@ They require different repairs. Better sampling cannot restore information disca
 
 | Layer | Existing engine surface | Contract still needed |
 |---|---|---|
-| L0 — source evidence | Model file mapping; GGUF/ASMBIN readers; UEFI manifest, length, and CRC checks | A uniform source identity and coverage declaration, including a cryptographic digest where available |
+| L0 — source evidence | Model file mapping; GGUF/ASMBIN readers; UEFI manifest, length, and CRC checks; opt-in `SourceRef v1` preflight; E-CPU composite artifact manifest | Bind the same exact model component to source digest, coverage scope, artifact identity, and provenance without treating a digest as authenticity |
 | L1 — representation | GGUF metadata/tensor directory, ASMBIN versions, tokenizer vocabulary and token IDs, quantized row layouts | Explicit format/version, tensor-span, codec, tokenizer, and transformation identities; never infer equivalence from matching names |
 | L2 — model Ground | Architecture dispatch, model dimensions, RoPE/attention geometry, Qwen3.5 recurrent state, KV layout, kernel capabilities | A versioned model description with explicit supported transitions and invariants |
-| L3 — observer intention | Engine ABI v1 `BEGIN` (max tokens, temperature, rendered UTF-8), `NEXT`, `CANCEL`; HTTP request parser | A task object that binds the prompt/input source, requested observation, sampling/stop policy, horizon, and resource budget |
+| L3 — observer intention | Engine ABI v1 `BEGIN` (max tokens, temperature, rendered UTF-8), `NEXT`, `CANCEL`; HTTP request parser; E-CPU `ComputationalHostRequest` | A richer task object that binds the prompt/input source, requested observation, sampling/stop policy, horizon, and resource budget; the current E-CPU request is a first operation envelope, not yet full `ObserverIntention` equivalence |
 | L4 — planning/state | Paged KV scheduler, prefix/radix cache, continuous batching, speculative verification, per-slot versions | Plan/receipt linkage to model Ground, KV representation, sequence identity, and budget |
-| L5 — realization | Dense, multi-architecture, and Qwen3.5 SM86 engines; Linux static runtime; UEFI/GPU HAL | Capability admission and a common realization record while preserving each backend's native implementation |
-| L6 — evidence/replay | READY counts, token frames, diagnostics, native tests, parity harnesses, and benchmark output | A durable receipt that binds exact inputs and model revision to the plan, backend, state transition, result, and measured costs |
+| L5 — realization | Dense, multi-architecture, and Qwen3.5 SM86 engines; Linux static runtime; UEFI/GPU HAL; E-CPU `LocalComputationalHost` + resident Engine ABI v1 adapter | Capability admission and a common realization record while preserving each backend's native implementation; current E-CPU bridge requires one Linux x86-64 process per workload |
+| L6 — evidence/replay | READY counts, token frames, diagnostics, native tests, parity harnesses, benchmark output; E-CPU `ComputationalHostReceipt` (`EXECUTED`) | A durable, independently qualified receipt that binds exact inputs and model revision to the plan, backend, state transition, result, and measured costs; current `EXECUTED` receipt is identity/output evidence, not commit or correctness proof |
 
 ### Engine ABI v1 is a compatibility boundary
 
@@ -90,11 +90,24 @@ The following are the roles established by inspecting the current default-branch
 | [VL-Math](https://github.com/VL-utility/VL-Math) | `cb0f3a05f287745ee404467273c52ec31452cf89` | Lean definitions for carrier-level structures, representations, observers, representation transformations, and task-relative prediction adequacy | Formal authority for the distinctions between source, encoding, observer view, and task. Its current results are extensional; they do not by themselves prove computability or performance. |
 | [VL-Buildout](https://github.com/VL-utility/VL-Buildout) | `aa0e13dc0efefa0bbb9e7b5052ee7cd8f615d16d` | Exact observer quotients, fiber factorization, action sufficiency, weighted Hankel realization, counterexample refinement, cost vectors, and deterministic experiment/replay | Independent algorithmic and test-oracle source for planning, equivalence, and observer reduction. Keep heavyweight research algorithms outside the inference hot path. |
 | [Structural-Vision](https://github.com/VL-utility/Structural-Vision) | `dd72a6fed86b33f2d27ba10037f86c6c8adac8b8` | Canonical `SourceRef`, `GroundSpec`, `LensSpec`, `ObserverIntention`, `ResourceVector`, evidence, memory, and realization contracts | Primary semantic integration surface. Define adapters at the boundary; do not fork a second incompatible set of contract types. |
-| [E-CPU](https://github.com/VL-utility/E-CPU) | `dc359d8f9e4f1f29fef7de4ee9ff51e3f63fe145` | Data Grounds, declared interpretation lenses, model-weight Grounds, intention-formed processors, and execution/authority concepts | Model/source Grounding and independent validation of tensor-coordinate and execution claims. A Ground description is not proof that a runtime can execute it. |
+| [E-CPU](https://github.com/VL-utility/E-CPU) | `74408de46f5fd078277e9ff5708d16f67ea56701` | Data Grounds, declared interpretation lenses, HFG/MWS model Grounds, intention-formed processors, M2 computational hosting, and the new resident llm.asm Engine ABI v1 adapter | Host and artifact/request/receipt control plane; optional Structural-Vision SourceRef validation; the adapter is one replaceable realizer, not model correctness or a portable session. See [LLM-HOST-001](https://github.com/VL-utility/E-CPU/blob/main/docs/LLM_ASM_HOST.md). |
 | [The-Virtual-Layer](https://github.com/VL-utility/The-Virtual-Layer) | `bfacbd827e03039090105cd0840daddb040c2c64` | Zero-dependency Rust nucleus, C ABI, portable WASM subset, canonical digests, byte-level operations, and compact state capsules | Candidate portable verifier/reference implementation for low-level contracts. No Rust dependency is introduced into NASM executables. |
 | [VL-64](https://github.com/VL-utility/VL-64) | `e3242bcf5cb51bd54b3b195f4b2148128169380d` | Bounded 65,536-byte profile, compact byte Grounds, addressable state, and constrained navigation experiments | Resource-bounded design and test profile; useful for firmware, embedded, and constrained-memory targets. |
 | [VL-I](https://github.com/VL-utility/VL-I) | `9ccd0efa3037da6f5709ffd0865a517a2f3c9a65` | Model Grounds, neural graph/tensor observation, Qwen architecture experiments, causal state, and pretrained range evidence | Model-family and recurrent-state reference. Preserve explicit evidence scope; selected-head parity must not be presented as full-model parity. |
 | [Virtual-Ground-Interpreter](https://github.com/VL-utility/Virtual-Ground-Interpreter) | `49b5cafc2e71af23f1677e4cadef95b4a1c4a2f6` | Historical interpreter experiments and invariant-space research, including explicit conjecture records | Research input for experiments and counterexamples. Conjectures and exploratory results remain labeled as such until independently proved and reproduced. |
+
+
+### E-CPU as a model host — first seam implemented
+
+The first concrete host integration is now present in E-CPU main at commit `74408de46f5fd078277e9ff5708d16f67ea56701`:
+
+- `mailcpu.llm_asm_host.LlmAsmEngineAdapter` implements E-CPU's existing M2 `ComputationalBackendAdapter` and launches a resident engine with `-m MODEL --gpu INDEX --serve-abi`.
+- E-CPU separately binds the model artifact manifest, optional Structural-Vision `SourceRef v1`, adapter-source digest, and engine-executable digest.
+- One process is bound to one E-CPU `workload_id`; generation requests are serialized, bounded, and returned with an E-CPU `EXECUTED` receipt.
+- Protocol fixture tests cover frame exchange, token accumulation, EOS/cancel, timeout, process desynchronization, workload isolation, and SourceRef mismatch. They are not a real GPU/model qualification.
+- The adapter is a trusted local host, not an OS sandbox or capability broker. Hypervisor-controlled Virtual Layer execution continues through E-CPU's existing transit path, whose current operator factory requires a deterministic pure backend profile.
+
+This is an important hosting boundary, but it does **not** yet admit a semantic Model Ground. It verifies file identity and source-evidence binding; it does not independently parse GGUF/ASMBIN into a versioned tensor/tokenizer lens, prove architecture support, or qualify kernel/model equivalence. It also does not export K/V or Qwen3.5 recurrent state. These remain explicit next obligations, not implied capabilities.
 
 ### Composition rule
 
