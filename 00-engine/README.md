@@ -161,6 +161,10 @@ The engine's role, source/model/task contracts, companion-repository interfaces,
 
 The first E-CPU hosting seam is now implemented in [E-CPU LLM-HOST-001](https://github.com/VL-utility/E-CPU/blob/main/docs/LLM_ASM_HOST.md). E-CPU's `LocalComputationalHost` can keep an llm.asm Engine ABI v1 process resident, bind the model/adapter/engine identities separately, and return its native `EXECUTED` receipt. This is a local host bridge—not a deterministic replay claim, GPU qualification, portable KV checkpoint, or capability sandbox. Its current protocol tests use a fake engine peer.
 
+## E-CPU Qwen3-MoE configuration crosswalk
+
+The next bridge is now implemented in [GGUF-HFG-001](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_HF_QWEN3MOE_CROSSWALK_001.md): source-pinned correspondences between selected Qwen3-MoE GGUF metadata and E-CPU's existing HFG description. It binds the GGUF and HFG descriptor identities and optionally the MWS-003 packed parameter-space digest. It remains configuration-only; tensor roles, tokenizer behavior, router semantics, numerical qualification and model-state transitions are not admitted.
+
 ## E-CPU GGUF representation Ground
 
 The E-CPU resident host now admits a bounded, source-pinned [GGUF representation Ground (GGUF-001)](https://github.com/VL-utility/E-CPU/blob/main/docs/GGUF_REPRESENTATION_GGF001.md) before launching a model process. This records tensor byte extents and packed codec identities and requires an exact descriptor digest plus explicit backend architecture/type declarations. [MWS-003](https://github.com/VL-utility/E-CPU/blob/main/docs/PACKED_GGML_WEIGHT_GROUND_MWS003.md) now snapshots the original packed tensor byte spans in E-CPU's content-addressed object store and exposes row/block navigation without dequantization. The semantic Model Ground, operator roles, and numerical qualification remain open; the host path currently supports single-file GGUF v2/v3 only.
