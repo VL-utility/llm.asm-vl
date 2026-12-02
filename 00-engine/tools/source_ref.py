@@ -144,9 +144,12 @@ def _stat_signature(info: os.stat_result) -> tuple[int, ...]:
 def _format_hint(prefix: bytes, path: Path) -> str:
     """Report a magic hint only; this function does not parse or validate the format."""
     if len(prefix) >= 8 and prefix[:4] == b"GGUF":
-        version = struct.unpack_from("<I", prefix, 4)[0]
-        if version in (2, 3):
-            return f"gguf-v{version}-by-magic"
+        little = struct.unpack_from("<I", prefix, 4)[0]
+        if little in (2, 3):
+            return f"gguf-v{little}-by-magic"
+        big = struct.unpack_from(">I", prefix, 4)[0]
+        if big in (2, 3):
+            return f"gguf-v{big}-big-endian-by-magic"
         return "gguf-unknown-version-by-magic"
     if len(prefix) >= 8 and prefix[:4] == b"ASML":
         version = struct.unpack_from("<I", prefix, 4)[0]
