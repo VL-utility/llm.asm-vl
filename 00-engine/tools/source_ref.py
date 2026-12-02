@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -35,8 +36,30 @@ class SourceRefError(ValueError):
     """The source cannot be read consistently or its identity is malformed."""
 
 
+def _validate_json(value: Any, path: str = "$") -> None:
+    """Match Structural-Vision's accepted immutable JSON value algebra."""
+    if value is None or type(value) in (str, bool, int):
+        return
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise SourceRefError(f"{path} contains a non-finite number")
+        return
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            if type(key) is not str or not key:
+                raise SourceRefError(f"{path} mapping keys must be non-empty strings")
+            _validate_json(item, f"{path}.{key}")
+        return
+    if isinstance(value, (list, tuple)):
+        for index, item in enumerate(value):
+            _validate_json(item, f"{path}[{index}]")
+        return
+    raise SourceRefError(f"{path} contains unsupported value type {type(value).__name__}")
+
+
 def canonical_json_bytes(value: Any) -> bytes:
     """Match Structural-Vision canonical JSON: sorted, compact UTF-8, finite JSON."""
+    _validate_json(value)
     try:
         return json.dumps(
             value,
@@ -51,7 +74,7 @@ def canonical_json_bytes(value: Any) -> bytes:
 
 def source_ref_digest(source_ref: Mapping[str, Any]) -> str:
     """Match SourceRef.digest = SHA256(schema || NUL || canonical_json(to_dict()))."""
-    if source_ref.get("schema") != SOURCE_REF_SCHEMA:
+    if not isinstance(source_ref, Mapping) or source_ref.get("schema") != SOURCE_REF_SCHEMA:
         raise SourceRefError(f"source ref schema must be {SOURCE_REF_SCHEMA}")
     payload = canonical_json_bytes(dict(source_ref))
     return hashlib.sha256(SOURCE_REF_SCHEMA.encode("utf-8") + b"\x00" + payload).hexdigest()
@@ -73,7 +96,7 @@ def build_source_ref(
         raise SourceRefError("source_id must be a non-empty string")
     if not isinstance(revision, str) or not revision.strip():
         raise SourceRefError("revision must be a non-empty string")
-    if scope not in SCOPE_VALUES:
+    if not isinstance(scope, str) or scope not in SCOPE_VALUES:
         raise SourceRefError(f"scope must be one of: {', '.join(sorted(SCOPE_VALUES))}")
     if not isinstance(locator, Mapping) or not isinstance(provenance, Mapping):
         raise SourceRefError("locator and provenance must be mappings")
@@ -189,8 +212,8 @@ def fingerprint_file(
     hint = _format_hint(bytes(prefix), resolved)
     ref = build_source_ref(
         content_digest=content_hex,
-        source_id=source_id or f"file:{resolved}",
-        revision=revision or f"sha256:{content_hex}",
+        source_id=source_id if source_id is not None else f"file:{resolved}",
+        revision=revision if revision is not None else f"sha256:{content_hex}",
         scope="complete-object",
         locator={"path": str(resolved), "byte_length": byte_count},
         provenance={
