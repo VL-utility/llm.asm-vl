@@ -4,7 +4,7 @@ BUILD := build
 ASM := nasm $(ASMFLAGS) -Werror -f elf64 -I./ -I$(BUILD)/ -I../../../runtime/http-server/ -I$(BASE)/ -I$(SHARED)/
 DISASM ?= nvdisasm
 OBJS := $(addprefix $(BUILD)/,main.o kernels.o nvrm.o math.o syscalls.o tokenizer.o pretok.o)
-.PHONY: all verify clean
+.PHONY: all verify test-model-cpu clean
 all: $(BUILD)/qwen35
 clean:
 	rm -rf $(BUILD)
