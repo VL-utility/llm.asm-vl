@@ -85,16 +85,16 @@ The scheduler ABI is a separate native contract. Its one-owner-per-arena rule, b
 
 The following are the roles established by inspecting the current default-branch source trees and selected implementation documents. They are not claims that these repositories are runtime dependencies.
 
-| Repository | Reusable contribution | How llm.asm should consume it |
-|---|---|---|
-| [VL-Math](https://github.com/VL-utility/VL-Math) | Lean definitions for carrier-level structures, representations, observers, representation transformations, and task-relative prediction adequacy | Formal authority for the distinctions between source, encoding, observer view, and task. Its current results are extensional; they do not by themselves prove computability or performance. |
-| [VL-Buildout](https://github.com/VL-utility/VL-Buildout) | Exact observer quotients, fiber factorization, action sufficiency, weighted Hankel realization, counterexample refinement, cost vectors, and deterministic experiment/replay | Independent algorithmic and test-oracle source for planning, equivalence, and observer reduction. Keep heavyweight research algorithms outside the inference hot path. |
-| [Structural-Vision](https://github.com/VL-utility/Structural-Vision) | Canonical `SourceRef`, `GroundSpec`, `LensSpec`, `ObserverIntention`, `ResourceVector`, evidence, memory, and realization contracts | Primary semantic integration surface. Define adapters at the boundary; do not fork a second incompatible set of contract types. |
-| [E-CPU](https://github.com/VL-utility/E-CPU) | Data Grounds, declared interpretation lenses, model-weight Grounds, intention-formed processors, and execution/authority concepts | Model/source Grounding and independent validation of tensor-coordinate and execution claims. A Ground description is not proof that a runtime can execute it. |
-| [The-Virtual-Layer](https://github.com/VL-utility/The-Virtual-Layer) | Zero-dependency Rust nucleus, C ABI, portable WASM subset, canonical digests, byte-level operations, and compact state capsules | Candidate portable verifier/reference implementation for low-level contracts. No Rust dependency is introduced into NASM executables. |
-| [VL-64](https://github.com/VL-utility/VL-64) | Bounded 65,536-byte profile, compact byte Grounds, addressable state, and constrained navigation experiments | Resource-bounded design and test profile; useful for firmware, embedded, and constrained-memory targets. |
-| [VL-I](https://github.com/VL-utility/VL-I) | Model Grounds, neural graph/tensor observation, Qwen architecture experiments, causal state, and pretrained range evidence | Model-family and recurrent-state reference. Preserve explicit evidence scope; selected-head parity must not be presented as full-model parity. |
-| [Virtual-Ground-Interpreter](https://github.com/VL-utility/Virtual-Ground-Interpreter) | Historical interpreter experiments and invariant-space research, including explicit conjecture records | Research input for experiments and counterexamples. Conjectures and exploratory results remain labeled as such until independently proved and reproduced. |
+| Repository | Reviewed main SHA (2026-12-02) | Reusable contribution | How llm.asm should consume it |
+|---|---|---|---|
+| [VL-Math](https://github.com/VL-utility/VL-Math) | `cb0f3a05f287745ee404467273c52ec31452cf89` | Lean definitions for carrier-level structures, representations, observers, representation transformations, and task-relative prediction adequacy | Formal authority for the distinctions between source, encoding, observer view, and task. Its current results are extensional; they do not by themselves prove computability or performance. |
+| [VL-Buildout](https://github.com/VL-utility/VL-Buildout) | `aa0e13dc0efefa0bbb9e7b5052ee7cd8f615d16d` | Exact observer quotients, fiber factorization, action sufficiency, weighted Hankel realization, counterexample refinement, cost vectors, and deterministic experiment/replay | Independent algorithmic and test-oracle source for planning, equivalence, and observer reduction. Keep heavyweight research algorithms outside the inference hot path. |
+| [Structural-Vision](https://github.com/VL-utility/Structural-Vision) | `dd72a6fed86b33f2d27ba10037f86c6c8adac8b8` | Canonical `SourceRef`, `GroundSpec`, `LensSpec`, `ObserverIntention`, `ResourceVector`, evidence, memory, and realization contracts | Primary semantic integration surface. Define adapters at the boundary; do not fork a second incompatible set of contract types. |
+| [E-CPU](https://github.com/VL-utility/E-CPU) | `dc359d8f9e4f1f29fef7de4ee9ff51e3f63fe145` | Data Grounds, declared interpretation lenses, model-weight Grounds, intention-formed processors, and execution/authority concepts | Model/source Grounding and independent validation of tensor-coordinate and execution claims. A Ground description is not proof that a runtime can execute it. |
+| [The-Virtual-Layer](https://github.com/VL-utility/The-Virtual-Layer) | `bfacbd827e03039090105cd0840daddb040c2c64` | Zero-dependency Rust nucleus, C ABI, portable WASM subset, canonical digests, byte-level operations, and compact state capsules | Candidate portable verifier/reference implementation for low-level contracts. No Rust dependency is introduced into NASM executables. |
+| [VL-64](https://github.com/VL-utility/VL-64) | `e3242bcf5cb51bd54b3b195f4b2148128169380d` | Bounded 65,536-byte profile, compact byte Grounds, addressable state, and constrained navigation experiments | Resource-bounded design and test profile; useful for firmware, embedded, and constrained-memory targets. |
+| [VL-I](https://github.com/VL-utility/VL-I) | `9ccd0efa3037da6f5709ffd0865a517a2f3c9a65` | Model Grounds, neural graph/tensor observation, Qwen architecture experiments, causal state, and pretrained range evidence | Model-family and recurrent-state reference. Preserve explicit evidence scope; selected-head parity must not be presented as full-model parity. |
+| [Virtual-Ground-Interpreter](https://github.com/VL-utility/Virtual-Ground-Interpreter) | `49b5cafc2e71af23f1677e4cadef95b4a1c4a2f6` | Historical interpreter experiments and invariant-space research, including explicit conjecture records | Research input for experiments and counterexamples. Conjectures and exploratory results remain labeled as such until independently proved and reproduced. |
 
 ### Composition rule
 
@@ -104,11 +104,11 @@ Use the smallest upstream contract that solves a concrete engine problem. Record
 
 ### Step 0 — Make the current engine continuously testable
 
-Build every `00-engine` core binary, inspect the static ELF/EFI properties, and run the CPU-only HTTP, CLI, and scheduler suites in CI. This is the first change: later refactors must not outrun a baseline that CI never builds.
+Build the reproducible Linux inference/runtime binaries, inspect their static ELF properties, and run CPU-only suites in CI. Include the existing synthetic GGUF v2/v3 reader and tokenizer fixtures for both dense and Qwen3.5 paths. Keep the full UEFI image build as a separate target: its production manifest currently consumes externally supplied model weights, GPU firmware, and a pinned NVIDIA source checkout that a clean CI runner does not have.
 
 ### Step 1 — Source identity and safe spans
 
-Establish one source-evidence record for every model input: immutable revision/digest, byte length, declared coverage, and verified ranges. Unify overflow-safe span validation and make parser rejection behavior testable. A partial shard or incomplete capture must never be labeled a complete model.
+Establish one source-evidence record for every model input: immutable revision/digest, byte length, declared coverage, and verified ranges. Carry-checked mapping-end calculations are now enforced in both native GGUF readers; the dense parser has a synthetic near-address-space-limit regression test proving the overflow is rejected before dereferencing. Continue with shared span/tensor-range semantics. A partial shard or incomplete capture must never be labeled a complete model.
 
 ### Step 2 — Representation and lens contracts
 
@@ -147,7 +147,9 @@ Return an execution receipt binding source, representation, Ground, intention, p
 
 The immediate patch does two things only:
 
-- adds `00-engine` static-build and CPU-only test gates to repository CI;
-- records the integration and bottom-up sequence here.
+- adds a Linux-only static build gate and CPU-only test gates to repository CI, avoiding external production UEFI artifacts;
+- adds overflow-safe mapping-end checks to both native GGUF readers and a regression test for the dense parser's wrapped-span rejection;
+- includes the existing dense and Qwen3.5 synthetic GGUF/tokenizer suites in the CPU test target;
+- records the source-pinned integration map and bottom-up sequence here.
 
-It deliberately does **not** change GGUF parsing, model numerics, GPU submission, Engine ABI v1, or scheduler semantics. Those changes can then be introduced one contract at a time against a continuously built baseline.
+It deliberately does **not** change tensor interpretation, model numerics, GPU submission, Engine ABI v1, or scheduler semantics. Those changes can then be introduced one contract at a time against a continuously built baseline.
