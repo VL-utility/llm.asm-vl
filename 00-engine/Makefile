@@ -70,21 +70,21 @@ extra: engine
 
 verify-linux-static: linux-engine
 	@set -eu; for b in $(LINUX_BINS); do \
-		echo "=== $b ==="; \
-		file "$b"; \
-		! readelf -lW "$b" | grep -q INTERP; \
-		readelf -lW "$b" | grep GNU_STACK; \
-		! readelf -lW "$b" | grep GNU_STACK | grep -q RWE; \
+		echo "=== $$b ==="; \
+		file "$$b"; \
+		! readelf -lW "$$b" | grep -q INTERP; \
+		readelf -lW "$$b" | grep GNU_STACK; \
+		! readelf -lW "$$b" | grep GNU_STACK | grep -q RWE; \
 	done
 
 # Full image verification includes the UEFI target and its externally supplied firmware/model inputs.
 verify-static: engine
 	@for b in $(BIN)/asm-llm-gpu $(BIN)/qwen35 $(BIN)/multi-arch $(BIN)/asm-llm-server $(BIN)/llm-asm $(BIN)/asm-llm-gpu-os; do \
-		echo "=== $b ==="; \
-		file "$b"; \
-		! readelf -lW "$b" | grep -q INTERP; \
-		readelf -lW "$b" | grep GNU_STACK; \
-		! readelf -lW "$b" | grep GNU_STACK | grep -q RWE; \
+		echo "=== $$b ==="; \
+		file "$$b"; \
+		! readelf -lW "$$b" | grep -q INTERP; \
+		readelf -lW "$$b" | grep GNU_STACK; \
+		! readelf -lW "$$b" | grep GNU_STACK | grep -q RWE; \
 	done
 	@file $(BIN)/BOOTX64.EFI
 
