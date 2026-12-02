@@ -108,7 +108,7 @@ Build the reproducible Linux inference/runtime binaries, inspect their static EL
 
 ### Step 1 — Source identity and safe spans
 
-Establish one source-evidence record for every model input: immutable revision/digest, byte length, declared coverage, and verified ranges. Carry-checked mapping-end calculations are now enforced in both native GGUF readers; the dense parser has a synthetic near-address-space-limit regression test proving the overflow is rejected before dereferencing. Continue with shared span/tensor-range semantics. A partial shard or incomplete capture must never be labeled a complete model.
+Establish one source-evidence record for every model input: immutable revision/digest, byte length, declared coverage, and verified ranges. The explicit `00-engine/tools/source_ref.py` preflight now emits the upstream `Structural-Vision SourceRef v1` shape, hashes complete files in bounded chunks, and computes the same schema-domain-separated canonical digest. Its test pins the known SourceRef vector from Structural-Vision; no hash is computed at inference startup. Carry-checked mapping-end calculations are enforced in both native GGUF readers, with a synthetic near-address-space-limit regression test for the dense parser. Continue with shared span/tensor-range semantics. A complete file object is not necessarily a complete multi-shard model, and a digest does not authenticate its origin.
 
 ### Step 2 — Representation and lens contracts
 
@@ -149,6 +149,7 @@ The immediate patch does two things only:
 
 - adds a Linux-only static build gate and CPU-only test gates to repository CI, avoiding external production UEFI artifacts;
 - adds overflow-safe mapping-end checks to both native GGUF readers and a regression test for the dense parser's wrapped-span rejection;
+- adds an opt-in, streaming source-ref preflight tool with a conformance vector copied from Structural-Vision's contract tests;
 - includes the existing dense and Qwen3.5 synthetic GGUF/tokenizer suites in the CPU test target;
 - records the source-pinned integration map and bottom-up sequence here.
 
