@@ -249,8 +249,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends nasm binutils file python3 curl
 
-      - name: Build and inspect all core binaries
-        run: make -C 00-engine verify-static
+      - name: Build and inspect reproducible Linux static binaries
+        run: make -C 00-engine verify-linux-static
 
       - name: Run CPU-only runtime suites
         run: make -C 00-engine test-cpu
